@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Final presentation slides - Non-Contact Growth Monitoring</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@400;600&display=swap">
+<style>
+html,body{margin:0;background:#1d1f1c;}
+.top{font-family:Inter,Arial,sans-serif;color:#eee;padding:14px 20px;font-size:15px}
+.top a{color:#8FD18F}
+.frame{width:min(1100px,96vw);aspect-ratio:16/9;margin:0 auto 24px;overflow:hidden;position:relative;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+.scale{width:1920px;height:1080px;transform-origin:0 0;position:absolute;top:0;left:0}
+.scale>section{width:1920px;height:1080px;box-sizing:border-box;overflow:hidden;position:relative}
+.reveal-up{opacity:1!important;transform:none!important}
+:root{--dark:#13261B;--light:#F5F4EC;--ink:#3F4A44;--mist:#C9DACB;--leaf:#8FD18F;--leafdark:#2E7D4F;--amber:#E3A13F;--panel:#E8EADF;}
+section{padding:128px;background:var(--light);font-family:'Inter',Arial,sans-serif;color:var(--ink);display:flex;flex-direction:column;gap:40px;}
+section.dark{background:var(--dark);color:var(--mist);}
+h1,h2,h3{font-family:'Space Grotesk',Arial,sans-serif;margin:0;color:var(--dark);}
+section.dark h1,section.dark h2,section.dark h3{color:var(--light);}
+h1{font-size:96px;line-height:1.05;font-weight:700;}
+h2{font-size:64px;line-height:1.1;font-weight:700;}
+h3{font-size:30px;line-height:1.25;font-weight:600;}
+p,li{font-size:30px;line-height:1.45;margin:0;}
+.eyebrow{font-family:'Space Grotesk',Arial,sans-serif;font-size:24px;letter-spacing:3px;text-transform:uppercase;color:var(--leafdark);font-weight:600;}
+section.dark .eyebrow{color:var(--leaf);}
+.small{font-size:24px;}
+.muted{color:#5E6A63;}
+section.dark .muted{color:#9FB5A4;}
+.row{display:flex;gap:48px;flex:1;min-height:0;}
+.col{display:flex;flex-direction:column;gap:24px;flex:1;}
+.card{background:var(--panel);border-radius:16px;padding:32px;display:flex;flex-direction:column;gap:12px;}
+section.dark .card{background:#1E3A29;}
+.card p{font-size:24px;}
+.big{font-family:'Space Grotesk',Arial,sans-serif;font-size:64px;font-weight:700;color:var(--leafdark);line-height:1;}
+section.dark .big{color:var(--leaf);}
+.pic{border-radius:12px;object-fit:cover;}
+.fit{object-fit:contain;border-radius:12px;background:#0D1A12;}
+.caption{font-size:24px;color:#5E6A63;}
+section.dark .caption{color:#9FB5A4;}
+.steps{display:flex;gap:16px;align-items:stretch;}
+.step{flex:1;background:var(--panel);border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:8px;}
+.step h3{font-size:26px;}
+.step p{font-size:24px;line-height:1.35;}
+.num{font-family:'Space Grotesk',Arial,sans-serif;font-size:24px;color:var(--leafdark);font-weight:700;}
+ul{margin:0;padding-left:36px;display:flex;flex-direction:column;gap:12px;}
+.footer{position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#7A857E;}
+section.dark .footer{color:#7F9887;}
+.reveal-up{animation:up .6s ease-out both;}
+.d1{animation-delay:.15s}.d2{animation-delay:.3s}.d3{animation-delay:.45s}.d4{animation-delay:.6s}
+@keyframes up{from{opacity:0;transform:translateY(24px)}}
+.tight{padding:20px 28px;gap:6px;}
+.tight h3{font-size:28px;}
+
+</style></head><body>
+<div class="top"><a href="index.html">&larr; Back to the project page</a> &middot; Final presentation, 5 minutes, 11 slides</div>
+<div class="frame"><div class="scale"><section id="cover" class="dark" style="justify-content:center;gap:32px;">
+<img src="img/day_photo.png" alt="The Peperomia in its pot on a windowsill, photographed by the fixed camera on Nov 30" class="pic reveal-up" style="position:absolute;right:0;top:0;width:820px;height:1080px;border-radius:0;">
+<p class="eyebrow reveal-up" style="width:880px;">CS 566 · Final project</p>
+<h1 class="reveal-up d1" style="width:900px;">Non-contact growth monitoring for greenhouse plants</h1>
+<p class="reveal-up d2" style="width:860px;">One fixed camera, classic computer vision, and no touching the plant: 4,039 photos of a Peperomia over 47 days.</p>
+<p class="small muted reveal-up d3" style="width:860px;">Adithya Sunderesan</p>
+
+</section>
+</div></div>
+<div class="frame"><div class="scale"><section id="motivation">
+<p class="eyebrow">Motivation</p>
+<h2>Greenhouses run on growth data they collect by hand</h2>
+<div class="row" style="align-items:stretch;">
+<div class="card reveal-up d1" style="flex:1;">
+<p class="big">#1 cost</p>
+<h3>Labor</h3>
+<p>Labor is the largest greenhouse expense, about 40% of variable costs for specialty crops. Walking rows to check plants is part of it.</p>
+</div>
+<div class="card reveal-up d2" style="flex:1;">
+<p class="big">#2 cost</p>
+<h3>Energy</h3>
+<p>Heat and grow lights come next. Running them without knowing whether plants are actually growing wastes money.</p>
+</div>
+<div class="card reveal-up d3" style="flex:1;">
+<p class="big">24/7</p>
+<h3>No touching, no waiting</h3>
+<p>Handling bruises tissue and carries pathogens between plants. A camera measures continuously without touching, so stalled growth shows up in hours, not days.</p>
+</div>
+</div>
+<p class="footer">Sources: MSU Extension, “Decreasing greenhouse expenses”; UF/IFAS FE1119; MSU Bulletin E3160</p>
+
+</section>
+</div></div>
+<div class="frame"><div class="scale"><section id="field">
+<p class="eyebrow">What already exists</p>
+<h2>Today’s options need hardware, labels or tuning</h2>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+<div class="card tight reveal-up"><h3>iUNU LUNA · commercial</h3><p>Rail-mounted cameras photograph the crop daily; machine learning flags problems.</p></div>
+<div class="card tight reveal-up d1"><h3>Phenospex PlantEye · commercial</h3><p>3D laser scanners on a boom measure height and leaf area.</p></div>
+<div class="card tight reveal-up d2"><h3>DeepShoot · deep learning</h3><p>Over 90% segmentation accuracy, but needs hand-annotated training images and struggles with thin leaves and shadows.</p></div>
+<div class="card tight reveal-up d3"><h3>PlantCV · classical toolkit</h3><p>Thresholds must be tuned per camera and lighting, and it stops at traits, not growth stages.</p></div>
+</div>
+<div class="card reveal-up d4" style="background:var(--dark);flex-direction:row;align-items:center;gap:32px;">
+<p class="big" style="color:var(--leaf);font-size:44px;white-space:nowrap;">My claim</p>
+<p style="color:var(--light);">A cheap, training-free pipeline with a threshold chosen per frame is accurate enough to follow growth.</p>
+</div>
+
+</section>
+</div></div>
+<div class="frame"><div class="scale"><section id="setup">
+<p class="eyebrow">Data</p>
+<h2>One camera, four batches, 47 days</h2>
+<div class="row">
+<div class="col" style="flex:1.1;">
+<table style="font-size:24px;border-collapse:collapse;width:100%;">
+<tr><th style="text-align:left;padding:12px 8px;border-bottom:2px solid #13261B;">Batch</th><th style="text-align:left;padding:12px 8px;border-bottom:2px solid #13261B;">Source</th><th style="text-align:right;padding:12px 8px;border-bottom:2px solid #13261B;">Photos</th></tr>
+<tr><td style="padding:12px 8px;border-bottom:1px solid #C9CDC0;">Oct 14–17</td><td style="padding:12px 8px;border-bottom:1px solid #C9CDC0;">Hourly timelapse (.h264)</td><td style="text-align:right;padding:12px 8px;border-bottom:1px solid #C9CDC0;">60</td></tr>
+<tr><td style="padding:12px 8px;border-bottom:1px solid #C9CDC0;">Oct 19–24</td><td style="padding:12px 8px;border-bottom:1px solid #C9CDC0;">Hourly timelapse (.h264)</td><td style="text-align:right;padding:12px 8px;border-bottom:1px solid #C9CDC0;">123</td></tr>
+<tr><td style="padding:12px 8px;border-bottom:1px solid #C9CDC0;">Nov 9–10</td><td style="padding:12px 8px;border-bottom:1px solid #C9CDC0;">64 s clips, first frame each</td><td style="text-align:right;padding:12px 8px;border-bottom:1px solid #C9CDC0;">2,189</td></tr>
+<tr><td style="padding:12px 8px;">Nov 29–Dec 1</td><td style="padding:12px 8px;">64 s clips, first frame each</td><td style="text-align:right;padding:12px 8px;">1,747</td></tr>
+</table>
+<p class="small">1920×1080 camera, frames shrunk to 800 px wide. Clip names carry a time stamp; timelapse frames are timed from the date printed on the first frame plus one hour each.</p>
+<p class="small muted">Changed since the proposal: a potted Peperomia instead of a bean seedling, and a continuously recording camera instead of a phone photo every 30–60 minutes.</p>
+</div>
+<div class="row" style="flex:1;gap:16px;">
+<div class="col" style="gap:8px;"><img src="img/oct19_photo.jpg" alt="The Peperomia on Oct 19, smaller, in the same pot" class="pic" style="width:400px;height:560px;"><p class="caption">Oct 19</p></div>
+<div class="col" style="gap:8px;"><img src="img/day_photo.png" alt="The Peperomia on Nov 30, taller with more leaves" class="pic" style="width:400px;height:560px;"><p class="caption">Nov 30</p></div>
+</div>
+</div>
+
+</section>
+</div></div>
+<div class="frame"><div class="scale"><section id="day">
+<p class="eyebrow">Method 1 · Daytime segmentation</p>
+<h2>Excess green plus a hand-written Otsu threshold</h2>
+<div class="steps">
+<div class="step reveal-up"><p class="num">1 · Lecture 3</p><h3>Gaussian blur</h3><p>σ = 2 removes sensor noise.</p></div>
+<div class="step reveal-up d1"><p class="num">2</p><h3>Excess green</h3><p>2g − r − b on r,g,b divided by their sum, so brightness cancels.</p></div>
+<div class="step reveal-up d2"><p class="num">3 · Lecture 12</p><h3>Otsu, my own code</h3><p>Best split of each frame’s histogram, floor 0.05.</p></div>
+<div class="step reveal-up d3"><p class="num">4</p><h3>Opening + components</h3><p>Disk-2 opening, drop blobs under 100 px.</p></div>
+</div>
+<div class="row" style="gap:32px;align-items:flex-start;justify-content:center;">
+<div class="col" style="gap:8px;flex:0 0 576px;"><img src="img/day_photo.png" alt="Daytime color photo of the Peperomia, Nov 30 11:18" class="fit" style="width:576px;height:324px;"><p class="caption">Color photo, Nov 30</p></div>
+<div class="col" style="gap:8px;flex:0 0 576px;"><img src="img/day_mask.png" alt="Binary mask of the same photo: white plant leaves on black" class="fit" style="width:576px;height:324px;"><p class="caption">Mask: white = plant</p></div>
+</div>
+
+</section>
+</div></div>
+<div class="frame"><div class="scale"><section id="night" class="dark">
+<p class="eyebrow">Method 2 · Night (infrared) segmentation</p>
+<h2>At night there is no green, so I use brightness</h2>
+<div class="row" style="gap:48px;">
+<div class="col" style="flex:1;gap:20px;">
+<div class="card tight reveal-up"><h3>1 · Detect infrared</h3><p>R, G and B become equal (color spread under 0.02).</p></div>
+<div class="card tight reveal-up d1"><h3>2 · Plant envelope</h3><p>Plant in 20%+ of the batch’s day masks, grown 15 px.</p></div>
+<div class="card tight reveal-up d2"><h3>3 · Otsu on brightness</h3><p>Leaves are brightest inside it; an opening drops the tag.</p></div>
+<div class="card tight reveal-up d3"><h3>4 · Calibrate to day</h3><p>Dawn/dusk ratios (0.90–1.05) rescale night values.</p></div>
+</div>
+<div class="col" style="flex:1;gap:12px;">
+<img src="img/night_photo.png" alt="Infrared night photo of the Peperomia, Nov 29 22:52, leaves bright on a dark background" class="fit" style="width:800px;height:270px;">
+<img src="img/night_mask.png" alt="Night mask of the same photo: white plant on black" class="fit" style="width:800px;height:270px;">
+<p class="caption">Infrared photo and its mask. 1,699 night photos now count; the midterm dropped them.</p>
+</div>
+</div>
+
+</section>
+</div></div>
+<div class="frame"><div class="scale"><section id="ruler">
+<p class="eyebrow">Method 3 · Pixel ruler</p>
+<h2>The 3.5-inch pot turns pixels into inches</h2>
+<div class="row" style="gap:48px;">
+<div class="col" style="flex:0.9;gap:20px;">
+<div class="card tight reveal-up"><h3>Median frame</h3><p>Median of ~40 day photos: no moving leaves.</p></div>
+<div class="card tight reveal-up d1"><h3>Sobel edges (Lecture 5)</h3><p>Walk out from the center until the x-gradient jumps.</p></div>
+<div class="card tight reveal-up d2"><h3>Line fit + rim (HW2 idea)</h3><p>A line per side; rim = strongest y-gradient.</p></div>
+<p class="small">64–72 px/in, redone per batch since the pot moved. Height = rim to top of mask; area = pixels ÷ (px/in)².</p>
+</div>
+<div class="col" style="flex:1.1;gap:8px;">
+<img src="img/ruler_Nov29-Dec01.png" alt="Median photo with a red bar across the pot rim labeled 3.5 in = 244 px and a yellow inch scale up to 5 inches" class="fit" style="width:900px;height:506px;">
+<p class="caption">Red bar: detected rim (3.5 in = 244 px). Yellow scale: inches above the rim.</p>
+</div>
+</div>
+
+</section>
+</div></div>
+<div class="frame"><div class="scale"><section id="idmodel">
+<p class="eyebrow">Method 4 · What plant is it, and how fast should it grow?</p>
+<h2>A pretrained model names it, an open database rates it</h2>
+<div class="row" style="gap:48px;">
+<div class="col" style="flex:1;">
+<div class="card reveal-up" style="flex:1;">
+<p class="num">Plant ID · Lecture 13, neural networks</p>
+<h3>BioCLIP (Imageomics, CLIP ViT-B/16)</h3>
+<p>Trained on TreeOfLife-10M, 10 million labeled photos. Zero-shot: each photo is compared with the text “a photo of &lt;species&gt;” for all 980 plants in the database. 40 cropped day photos, scores averaged.</p>
+<table style="font-size:24px;border-collapse:collapse;width:100%;margin-top:8px;">
+<tr><td style="padding:6px 0;"><b>1. Peperomia obtusifolia</b></td><td style="text-align:right;"><b>22%, correct</b></td></tr>
+<tr><td style="padding:6px 0;">2. Rhizophora mangle (mangrove)</td><td style="text-align:right;">14%</td></tr>
+<tr><td style="padding:6px 0;">3. Cordyline fruticosa</td><td style="text-align:right;">14%</td></tr>
+</table>
+</div>
+</div>
+<div class="col" style="flex:1;">
+<div class="card reveal-up d1" style="flex:1;">
+<p class="num">Growth database</p>
+<h3>Plantfolio common plants (GitHub)</h3>
+<p>Open dataset of 980 houseplants and garden plants, each rated slow, moderate or fast. Peperomia obtusifolia is <b>moderate</b>.</p>
+<p>To get inches per week I used the Arbor Day Foundation classes: moderate = 13–24 in per year = <b>0.25–0.46 in/week</b>.</p>
+<p class="muted">Caveat: I found no database of weekly growth for houseplants, and the Arbor Day classes were written for trees.</p>
+</div>
+</div>
+</div>
+
+</section>
+</div></div>
+<div class="frame"><div class="scale"><section id="results">
+<p class="eyebrow">Results · Oct 14 to Dec 1</p>
+<h2>The plant doubled its leaf area and grew 1.25 inches</h2>
+<div class="row" style="gap:40px;">
+<img src="img/growth_curves_final.png" alt="Two plots against date: leaf area in square inches and height above the rim in inches, with each photo as a dot, daily medians as black dots, and a red straight-line fit rising from Oct 14 to Dec 1" class="fit reveal-up" style="width:1036px;height:620px;background:#FBFBF8;">
+<div class="col" style="gap:20px;">
+<div class="reveal-up d1"><p class="big">+1.25 in</p><p class="small">height, 3.57 → 4.82 in (+35%)</p></div>
+<div class="reveal-up d2"><p class="big">+98%</p><p class="small">leaf area, 5.3 → 10.4 in²</p></div>
+<div class="reveal-up d3"><p class="big">0.19 in/wk</p><p class="small">line fit through daily medians (R² 0.70)</p></div>
+<div class="reveal-up d4"><p class="big" style="color:#B5462E;">52%</p><p class="small">of the expected 0.36 in/week: slower than expected, 25% under the moderate range</p></div>
+</div>
+</div>
+
+</section>
+</div></div>
+<div class="frame"><div class="scale"><section id="terminal" class="dark">
+<p class="eyebrow">The program</p>
+<h2>One command runs the whole pipeline</h2>
+<div class="row" style="gap:48px;">
+<img src="img/terminal_summary.png" alt="Terminal summary box titled Peperomia Growth Report listing span, photos, ruler, measured growth, plant ID, expected rate, 52% of expected, and verdict slower than expected" class="fit reveal-up" style="width:728px;height:620px;">
+<div class="col" style="gap:20px;">
+<p style="font-family:'JetBrains Mono','Courier New',monospace;font-size:26px;color:var(--leaf);">.venv/bin/python runFinal.py</p>
+<p class="small">Eight steps with progress bars; it names the database and the ID model as it finds them. About 3 minutes for 4,000 photos.</p>
+<div class="card tight"><h3>Libraries</h3><p>NumPy, OpenCV (video decoding), scikit-image (Gaussian, Sobel, morphology, labeling), SciPy, Matplotlib, PyTorch + open_clip (BioCLIP)</p></div>
+<div class="card tight"><h3>My own code</h3><p>Otsu threshold, excess green, plant envelope, night calibration, pot finder, line fit</p></div>
+</div>
+</div>
+
+</section>
+</div></div>
+<div class="frame"><div class="scale"><section id="takeaways">
+<p class="eyebrow">Takeaways</p>
+<h2>A cheap camera can track growth, if you control for light</h2>
+<div class="row" style="gap:32px;">
+<div class="card reveal-up" style="flex:1;"><h3>What worked</h3><ul class="small"><li style="font-size:24px;">Training-free masks, day and night</li><li style="font-size:24px;">Real units from a known pot</li><li style="font-size:24px;">Correct species from a pretrained model</li></ul></div>
+<div class="card reveal-up d1" style="flex:1;"><h3>Limits</h3><ul class="small"><li style="font-size:24px;">Light shifts masks ~7%, more than days of growth</li><li style="font-size:24px;">Height moves as leaves lift; 2D only</li><li style="font-size:24px;">Expected rate is a rough benchmark</li></ul></div>
+<div class="card reveal-up d2" style="flex:1;"><h3>Next</h3><ul class="small"><li style="font-size:24px;">IoU on ~20 hand-labeled frames vs the fixed gray-threshold baseline</li><li style="font-size:24px;">Rule-based growth stages from the daily rate</li><li style="font-size:24px;">Ruler checks in mm; stem angle with Canny + Hough</li></ul></div>
+</div>
+<div class="card reveal-up d3" style="background:var(--dark);"><p style="color:var(--light);">In a greenhouse: one camera per bench, growth tracked every minute, so lights and heat follow the plants instead of a schedule.</p></div>
+
+</section>
+</div></div>
+
+<script>
+function fit(){document.querySelectorAll('.frame').forEach(function(f){f.firstChild.style.transform='scale('+(f.clientWidth/1920)+')';});}
+window.addEventListener('resize',fit);fit();
+</script>
+</body></html>

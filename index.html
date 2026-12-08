@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Non-Contact Growth Monitoring for Greenhouse Plants</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="bar">
+  <a class="brand" href="index.html">Plant Growth Monitor</a>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="#approach">Approach</a>
+    <a href="#results">Results</a>
+    <a href="#materials">Materials</a>
+  </nav>
+</header>
+
+<div class="hero">
+  <h2>Non-Contact Growth Monitoring for Greenhouse Plants</h2>
+  <h3>A Computer Vision Project · Adithya Sunderesan · CS 566, Fall 2026</h3>
+  <p>One fixed camera, classic computer vision and no touching the plant: 4,039 photos of a Peperomia over 47 days, turned into growth in inches and compared with what the plant is expected to do.</p>
+</div>
+
+<div class="wrap">
+
+<section class="two">
+  <div>
+    <h2 class="sec">Motivation</h2>
+    <p>In greenhouses, labor is the biggest cost, about forty percent of variable costs for specialty crops, and energy for heat and lights comes second. Much of that labor is people walking the benches and checking plants by hand. Handling can bruise tissue and carry pathogens from one plant to the next, and repeated visits are expensive, so they happen rarely.</p>
+    <p>A camera measures without touching anything and never stops watching. If it can tell how fast a plant is growing, a grower could notice stalled growth within hours instead of days, and let lights, heat and feeding follow the plants instead of a fixed schedule.</p>
+  </div>
+  <div>
+    <h2 class="sec">Current Solutions</h2>
+    <p><b>Commercial systems.</b> iUNU's LUNA runs cameras on rails over the crop with machine learning on top, and Phenospex's PlantEye scans plants with 3D lasers. They work, but they need rails, lasers and a large budget.</p>
+    <p><b>Research tools.</b> DeepShoot segments greenhouse shoots with over 90% accuracy, but needs hand-annotated training images and struggles with thin leaves and shadows. PlantCV is an open-source classical toolkit, but its thresholds have to be tuned for each camera and lighting setup, and it stops at measuring traits.</p>
+    <p><b>My claim.</b> A cheap pipeline that needs no training data and picks its threshold separately for each frame is accurate enough to follow plant growth.</p>
+  </div>
+</section>
+
+<section id="approach">
+  <h2 class="sec">Our Approach</h2>
+  <p>A single camera watched a potted Peperomia from October 14 to December 1, 2026. Every photo goes through the same steps: segment the plant, measure it in pixels, turn pixels into inches using the pot, and fit a growth trend. A plant identification model and a plant database then give the growth rate this species is expected to have. Everything except the pretrained model uses methods from the course lectures and homework.</p>
+
+  <h3>The data</h3>
+  <div class="two">
+    <div>
+      <p>The camera recorded in two ways. In October it saved an hourly timelapse (two raw <code>.h264</code> files, 60 and 123 frames). In November it saved one-minute clips to a memory card, and I keep the first frame of every clip, which gives one photo a minute. That makes four batches:</p>
+      <table>
+        <tr><th>Batch</th><th>Source</th><th class="num">Photos used</th></tr>
+        <tr><td>Oct 14–17</td><td>hourly timelapse</td><td class="num">21</td></tr>
+        <tr><td>Oct 19–24</td><td>hourly timelapse</td><td class="num">93</td></tr>
+        <tr><td>Nov 9–10</td><td>camera clips</td><td class="num">2,185</td></tr>
+        <tr><td>Nov 29–Dec 1</td><td>camera clips</td><td class="num">1,740</td></tr>
+      </table>
+      <p>The camera and pot moved a little between batches, so each batch gets its own ruler, night envelope and calibration.</p>
+    </div>
+    <div class="fig">
+      <video src="img/timelapse.mp4" controls muted loop playsinline poster="img/oct19_photo.jpg"></video>
+      <p class="cap">Daytime photos from all four batches in time order (timelapse: every hour; clips: every 25th photo). Night and grow-light frames are left out.</p>
+    </div>
+  </div>
+
+  <h3>Step 1: daytime segmentation</h3>
+  <ol class="steps">
+    <li><b>Gaussian blur</b> (lecture 3) to remove sensor noise.</li>
+    <li><b>Excess green</b>, 2g − r − b, computed on colors divided by their sum (r = R/(R+G+B), and so on), so overall brightness cancels out.</li>
+    <li><b>Otsu's threshold, written by hand</b> (lecture 12): for each frame it tries every split of the histogram and keeps the one with the largest between-class variance. A small floor of 0.05 keeps a frame with no green from turning into a mask of noise.</li>
+    <li><b>Morphological opening and connected components</b> (lecture 12) remove small specks and keep the plant.</li>
+  </ol>
+  <div class="three">
+    <div class="fig"><img src="img/day_photo.png" alt="Daytime photo of the plant"><p class="cap">Daytime photo</p></div>
+    <div class="fig"><img src="img/day_mask.png" alt="Daytime plant mask"><p class="cap">Mask from excess green + Otsu</p></div>
+    <div class="fig"><img src="img/day_overlay.png" alt="Mask drawn over the photo"><p class="cap">Mask outline on the photo</p></div>
+  </div>
+
+  <h3>Step 2: night (infrared) segmentation</h3>
+  <p>At night the camera switches to infrared and the picture is gray, so excess green has nothing to work with. The midterm version simply dropped these photos. A photo counts as infrared when the average spread between its largest and smallest color channel is under 0.02. For those photos:</p>
+  <ol class="steps">
+    <li><b>Plant envelope.</b> The pixels that were plant in at least 20% of that batch's day masks, grown by 15 px with a dilation. On the full frame the white wall is as bright as the leaves, but inside the envelope there is only plant and the gaps between leaves.</li>
+    <li><b>Brightness Otsu inside the envelope</b>, followed by an opening with a disk of radius 4 and removal of small blobs.</li>
+    <li><b>Day/night calibration.</b> At every dusk and dawn switch the plant cannot change in a minute, so the ratio of night to day area (0.90 to 1.05 per batch) is used to rescale the night values to match the day ones.</li>
+  </ol>
+  <p>This adds 1,699 infrared photos that were thrown away before.</p>
+  <div class="three">
+    <div class="fig"><img src="img/night_photo.png" alt="Infrared night photo"><p class="cap">Infrared night photo</p></div>
+    <div class="fig"><img src="img/night_mask.png" alt="Night plant mask"><p class="cap">Mask from brightness Otsu inside the envelope</p></div>
+    <div class="fig"><img src="img/night_overlay.png" alt="Night mask on the photo"><p class="cap">Night mask outline on the photo</p></div>
+  </div>
+
+  <h3>Step 3: a pixel ruler from the pot</h3>
+  <div class="two">
+    <div>
+      <p>The pot is exactly 3.5 inches wide, so it can act as the ruler. A threshold does not work here: the black pot is as dark as the shaded wall next to it. Instead:</p>
+      <ol class="steps">
+        <li>Take the <b>median of up to 40 frames</b> of the batch, so leaves that move are averaged away.</li>
+        <li>Compute a <b>Sobel x-gradient</b> (lecture 5), averaged over 7 rows.</li>
+        <li>Starting at the plant's stem, <b>walk left and right</b> on each row until the gradient passes a threshold; skip rows covered by leaves.</li>
+        <li><b>Fit a straight line</b> to each side of the pot by least squares (the line model from the HW2 Hough transform), and find the rim with a Sobel y-gradient.</li>
+      </ol>
+      <p>This gives 64.0, 66.8, 72.0 and 69.8 pixels per inch for the four batches. Height is measured from the rim to the top of the mask.</p>
+    </div>
+    <div class="fig"><img src="img/ruler_Nov29-Dec01.png" alt="Detected pot edges and rim with the pixel ruler"><p class="cap">Detected pot sides (lines), rim and plant top for the Nov 29–Dec 1 batch.</p></div>
+  </div>
+
+  <h3>Step 4: what kind of plant, and how fast should it grow?</h3>
+  <p><b>Plant identification: BioCLIP.</b> BioCLIP (Imageomics Institute, CLIP ViT-B/16, trained on 10 million labeled photos of organisms in TreeOfLife-10M) compares a photo with text such as "a photo of Peperomia obtusifolia" and picks the closest name, without being trained on my list (zero-shot). I gave it 40 day photos cropped to the plant and the names of all 980 plants in the database, and averaged the probabilities. The plant is known to be a Peperomia, which makes this a check on the model.</p>
+  <p><b>Growth database: Plantfolio.</b> The Plantfolio Common Plants data set (GitHub, CC BY-NC-SA 4.0) has 980 house and garden plants, each rated slow, moderate or fast. I found no open database that gives weekly growth for houseplants, so the classes are turned into inches per week with the Arbor Day Foundation definitions (slow ≤ 12 in/year, moderate 13–24, fast ≥ 25). Those were written for trees, so they are a rough benchmark.</p>
+</section>
+
+<section id="results">
+  <h2 class="sec">Results</h2>
+  <div class="stats">
+    <div class="stat"><b>+1.25 in</b><span>new height (+35%), 3.57 → 4.82 in</span></div>
+    <div class="stat"><b>+98%</b><span>leaf area, 5.3 → 10.4 in²</span></div>
+    <div class="stat"><b>0.19 in/wk</b><span>measured growth rate (line fit, R² 0.70)</span></div>
+    <div class="stat"><b>52%</b><span>of the expected 0.36 in/week</span></div>
+  </div>
+
+  <div class="fig"><img src="img/growth_curves_final.png" alt="Leaf area and height over time with a fitted line"><p class="cap">Leaf area (left) and height (right) in inches from Oct 14 to Dec 1. Gray dots are single photos, black dots are daily medians, and the red line is a least-squares fit through the daily medians, so the batches with thousands of photos do not outweigh the small ones.</p></div>
+
+  <h3>Plant identification</h3>
+  <table>
+    <tr><th>Rank</th><th>BioCLIP prediction</th><th class="num">Probability</th></tr>
+    <tr class="best"><td>1</td><td>Peperomia obtusifolia (baby rubber plant), correct</td><td class="num">21.9%</td></tr>
+    <tr><td>2</td><td>Rhizophora mangle (mangrove)</td><td class="num">14.4%</td></tr>
+    <tr><td>3</td><td>Cordyline fruticosa (cordyline)</td><td class="num">14.2%</td></tr>
+    <tr><td>4</td><td>Medinilla magnifica (medinilla)</td><td class="num">10.5%</td></tr>
+    <tr><td>5</td><td>Pontederia crassipes (water hyacinth)</td><td class="num">5.6%</td></tr>
+  </table>
+
+  <h3>Expected vs measured growth</h3>
+  <p>Plantfolio rates Peperomia obtusifolia as a <b>moderate</b> grower, which is 0.25–0.46 in/week (middle 0.36). The measured rate is <b>0.19 in/week</b>: 52% of the expected middle and 25% under the bottom of the range, so the plant grew <b>slower than expected</b>. That fits an established plant on an indoor windowsill in late fall, measured against a benchmark made for trees. Leaf area doubling shows the plant was healthy and actively growing.</p>
+
+  <h3>Comparing ways to estimate growth</h3>
+  <p>The same photos give different growth numbers depending on how they are compared. The line fit is the most conservative, and it is the one used for the final estimate because it uses every day and is less affected by a single odd batch.</p>
+  <table>
+    <tr><th>Method</th><th class="num">Area growth</th><th class="num">Height growth</th></tr>
+    <tr><td>First 5 vs last 5 photos</td><td class="num">+103.3%</td><td class="num">+41.1%</td></tr>
+    <tr><td>Same time of day only (10 am–2 pm)</td><td class="num">+105.3%</td><td class="num">+46.2%</td></tr>
+    <tr><td>All photos, day + night (first vs last batch median)</td><td class="num">+103.8%</td><td class="num">+41.1%</td></tr>
+    <tr class="best"><td>Line fit through daily medians (final)</td><td class="num">+97.8%</td><td class="num">+35.1%</td></tr>
+  </table>
+
+  <h3>Midterm vs final</h3>
+  <table>
+    <tr><th></th><th>Midterm report</th><th>Final</th></tr>
+    <tr><td>Time covered</td><td>39 hours (one batch)</td><td>47 days (four batches)</td></tr>
+    <tr><td>Photos used</td><td>1,707 color; night dropped</td><td>4,039 (2,340 color + 1,699 infrared)</td></tr>
+    <tr><td>Units</td><td>pixels</td><td>inches, from the 3.5 in pot</td></tr>
+    <tr><td>Growth found</td><td>none (−0.2% height, within noise)</td><td>+35% height, +98% area</td></tr>
+    <tr><td>Benchmark</td><td>none</td><td>BioCLIP + Plantfolio expected rate</td></tr>
+  </table>
+
+  <h3>The program</h3>
+  <div class="two">
+    <div>
+      <p>One command, <code>python runFinal.py</code>, runs the whole pipeline in about three minutes and prints its progress in eight steps, naming the database and model as it finds them, then a summary box.</p>
+      <p>Libraries: NumPy, OpenCV (reading <code>.mp4</code> and raw <code>.h264</code>), scikit-image (Gaussian, Sobel, morphology, labeling), SciPy, Matplotlib, and PyTorch with open_clip for BioCLIP. Otsu, excess green, the night envelope and calibration, the pot finder and the growth comparison are my own code.</p>
+    </div>
+    <div class="fig"><img src="img/terminal_summary.png" alt="Terminal summary box from runFinal.py"><p class="cap">The summary the program prints at the end of a run.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2 class="sec">Timeline of Project</h2>
+  <ul class="timeline">
+    <li><b>September 29:</b> project proposal (bean seedling, phone photos, ruler in frame).</li>
+    <li><b>October 14–24:</b> hourly timelapse of the plant (camera dates).</li>
+    <li><b>Midterm report:</b> camera clips, frame extraction, excess-green + Otsu segmentation and pixel measurements working; night photos still excluded.</li>
+    <li><b>November 9–10 and November 29–December 1:</b> two more batches of one-minute camera clips.</li>
+    <li><b>Early December:</b> night segmentation, pot ruler, BioCLIP identification, growth database, line fit and the final run.</li>
+    <li><b>December 1–10:</b> final presentation and this webpage.</li>
+  </ul>
+</section>
+
+<section class="two">
+  <div>
+    <h2 class="sec">Problems Encountered</h2>
+    <p><b>Lighting.</b> Changing daylight and an evening light shift the mask area by about 7%, more than several days of growth. Comparing the same time of day and fitting a line through daily medians reduce the effect but do not remove it.</p>
+    <p><b>Night photos.</b> Infrared frames have no color. A brightness threshold on the whole frame picked up the white wall, and a two-level Otsu missed parts of leaves; a single Otsu inside the day envelope worked.</p>
+    <p><b>Finding the pot.</b> Otsu on brightness grabbed the shaded wall, leaves hang over the pot, and a seam in the background made a false edge. Sobel edges, skipping leaf-covered rows and a line fit per side fixed it.</p>
+    <p><b>Data gaps.</b> The 16 GB memory card holds about three days of clips, so the record is four separate batches, and the camera moved slightly between them. A purple grow light also turned some timelapse frames purple (37 dropped), and about 40 masks more than 40% off their batch median were rejected.</p>
+    <p><b>Plant ID.</b> A fixed-class houseplant classifier had no Peperomia class, and labels mixing scientific and common names put the wrong plant first. Scientific names only with BioCLIP worked.</p>
+  </div>
+  <div>
+    <h2 class="sec">Final Thoughts</h2>
+    <p>One cheap camera and classic methods were enough to segment the plant day and night, measure it in inches and see real growth over seven weeks, without any training data. That supports the claim in the proposal for the narrow case of a single plant in a fixed view.</p>
+    <p>Still to do from the proposal: hand-label about 20 frames and compare the fixed gray threshold, gray Otsu and excess-green Otsu by intersection over union; turn the daily growth rate into growth stages with simple rules; check the ruler against a real measurement; and estimate stem angle with Canny edges and the Hough transform.</p>
+    <p>In a greenhouse, one camera per bench running this pipeline could flag stalled plants early and let lights and heat follow how the plants are actually growing. A crowded bench with overlapping plants would need each plant separated first, which this project does not handle.</p>
+  </div>
+</section>
+
+<section id="materials" class="materials">
+  <h2 class="sec">Project Materials</h2>
+  <a class="btn" href="proposal.html">Project proposal</a>
+  <a class="btn" href="midterm.html">Midterm report</a>
+  <a class="btn" href="slides.html">Final presentation slides</a>
+  <a class="btn" href="code/cs566_plant_growth_code.zip">Source code (.zip)</a>
+  <p class="cap">The code package has all the Python files, requirements, a README with run instructions, and the terminal output and measurement table from the final run. The raw footage (about 14 GB) is not included.</p>
+</section>
+
+</div>
+
+<footer>Adithya Sunderesan · CS 566 Introduction to Computer Vision · University of Wisconsin–Madison · Fall 2026</footer>
+</body>
+</html>
