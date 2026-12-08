@@ -62,3 +62,8 @@ code { background: #f1f1f1; padding: 1px 5px; border-radius: 3px; font-size: 14p
   .bar { flex-direction: column; gap: 8px; }
   .bar nav a { margin: 0 10px; }
 }
+
+details.report { border: 1px solid #ddd; border-radius: 6px; padding: 4px 20px; margin: 16px 0; }
+details.report summary { cursor: pointer; font-weight: 500; font-size: 17px; padding: 10px 0; }
+details.report[open] { padding-bottom: 20px; }
+details.report img { margin-top: 12px; border: 1px solid #ddd; }
