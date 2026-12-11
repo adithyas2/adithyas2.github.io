@@ -42,7 +42,7 @@
 
 <section id="approach">
   <h2 class="sec">Approach</h2>
-  <p>A single camera watched a potted Peperomia from October 14 to December 1, 2026. Every photo goes through the same steps: segment the plant, measure it in pixels, turn pixels into inches using the pot, and fit a growth trend. A plant identification model and a plant database then give the growth rate this species is expected to have. Everything except the pretrained model uses methods from the course s and homework.</p>
+  <p>A single camera watched a potted Peperomia from October 14 to December 1, 2026. Every photo goes through the same steps: segment the plant, measure it in pixels, turn pixels into inches using the pot, and fit a growth trend. A plant identification model and a plant database then give the growth rate this species is expected to have.</p>
 
   <h3>The data</h3>
   <div class="two">
@@ -98,7 +98,7 @@
         <li>Take the <b>median of up to 40 frames</b> of the batch, so leaves that move are averaged away.</li>
         <li>Compute a <b>Sobel x-gradient</b>, averaged over 7 rows.</li>
         <li>Starting at the plant's stem, <b>walk left and right</b> on each row until the gradient passes a threshold; skip rows covered by leaves.</li>
-        <li><b>Fit a straight line</b> to each side of the pot by least squares (the line model from the HW2 Hough transform), and find the rim with a Sobel y-gradient.</li>
+        <li><b>Fit a straight line</b> to each side of the pot by least squares, and find the rim with a Sobel y-gradient.</li>
       </ol>
       <p>This gives 64.0, 66.8, 72.0 and 69.8 pixels per inch for the four batches. Height is measured from the rim to the top of the mask.</p>
     </div>
