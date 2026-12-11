@@ -42,7 +42,7 @@
 
 <section id="approach">
   <h2 class="sec">Approach</h2>
-  <p>A single camera watched a potted Peperomia from October 14 to December 1, 2026. Every photo goes through the same steps: segment the plant, measure it in pixels, turn pixels into inches using the pot, and fit a growth trend. A plant identification model and a plant database then give the growth rate this species is expected to have. Everything except the pretrained model uses methods from the course lectures and homework.</p>
+  <p>A single camera watched a potted Peperomia from October 14 to December 1, 2026. Every photo goes through the same steps: segment the plant, measure it in pixels, turn pixels into inches using the pot, and fit a growth trend. A plant identification model and a plant database then give the growth rate this species is expected to have. Everything except the pretrained model uses methods from the course s and homework.</p>
 
   <h3>The data</h3>
   <div class="two">
@@ -65,10 +65,10 @@
 
   <h3>Step 1: daytime segmentation</h3>
   <ol class="steps">
-    <li><b>Gaussian blur</b> (lecture 3) to remove sensor noise.</li>
+    <li><b>Gaussian blur</b> to remove sensor noise.</li>
     <li><b>Excess green</b>, 2g − r − b, computed on colors divided by their sum (r = R/(R+G+B), and so on), so overall brightness cancels out.</li>
-    <li><b>Otsu's threshold, written by hand</b> (lecture 12): for each frame it tries every split of the histogram and keeps the one with the largest between-class variance. A small floor of 0.05 keeps a frame with no green from turning into a mask of noise.</li>
-    <li><b>Morphological opening and connected components</b> (lecture 12) remove small specks and keep the plant.</li>
+    <li><b>Otsu's threshold, written by hand</b>: for each frame it tries every split of the histogram and keeps the one with the largest between-class variance. A small floor of 0.05 keeps a frame with no green from turning into a mask of noise.</li>
+    <li><b>Morphological opening and connected components</b> remove small specks and keep the plant.</li>
   </ol>
   <div class="three">
     <div class="fig"><img src="img/day_photo.png" alt="Daytime photo of the plant"><p class="cap">Daytime photo</p></div>
@@ -96,7 +96,7 @@
       <p>The pot is exactly 3.5 inches wide, so it can act as the ruler. A threshold does not work here: the black pot is as dark as the shaded wall next to it. Instead:</p>
       <ol class="steps">
         <li>Take the <b>median of up to 40 frames</b> of the batch, so leaves that move are averaged away.</li>
-        <li>Compute a <b>Sobel x-gradient</b> (lecture 5), averaged over 7 rows.</li>
+        <li>Compute a <b>Sobel x-gradient</b>, averaged over 7 rows.</li>
         <li>Starting at the plant's stem, <b>walk left and right</b> on each row until the gradient passes a threshold; skip rows covered by leaves.</li>
         <li><b>Fit a straight line</b> to each side of the pot by least squares (the line model from the HW2 Hough transform), and find the rim with a Sobel y-gradient.</li>
       </ol>
